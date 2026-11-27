@@ -30,6 +30,7 @@ DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     'despliegue-render-wsfp.onrender.com',
+    'despliegue-render-1-nshj.onrender.com',
     'localhost',
     '127.0.0.1',
 ]
