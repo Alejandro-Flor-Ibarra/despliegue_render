@@ -4,3 +4,5 @@ whitenoise
 psycopg[binary]
 dj-database-url
 python-dotenv
+pymongo[srv]
+djangorestframework

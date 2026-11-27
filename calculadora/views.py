@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from .mongo import resultados
 
 from .models import Resultado
 
@@ -14,7 +15,9 @@ EXPRESION_VALIDA = re.compile(r"^[0-9+\-*/. ()]+$")
 
 
 def index(request):
-    historial = Resultado.objects.all()[:20]
+    historial = list(
+    resultados.find({}, {"_id": 0}).sort("fecha", -1).limit(20)
+)
     return render(request, "calculadora/index.html", {"historial": historial})
 
 
@@ -34,10 +37,17 @@ def guardar(request):
     ):
         return JsonResponse({"ok": False}, status=400)
 
-    registro = Resultado.objects.create(operacion=operacion, resultado=resultado)
+    fecha = timezone.now()
+
+    resultados.insert_one({
+        "operacion": operacion,
+        "resultado": resultado,
+        "fecha": fecha,
+    })
+
     return JsonResponse({
         "ok": True,
-        "operacion": registro.operacion,
-        "resultado": registro.resultado,
-        "fecha": timezone.localtime(registro.fecha).strftime("%d/%m/%Y %H:%M:%S"),
+        "operacion": operacion,
+        "resultado": resultado,
+        "fecha": timezone.localtime(fecha).strftime("%d/%m/%Y %H:%M:%S"),
     })
